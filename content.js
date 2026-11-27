@@ -118,7 +118,7 @@ async function requestMissingDocuments(workerId, missingKeys = []) {
 // =========================================================================
 // 2. EXTRACCIÓN DE DATOS DEL PERFIL DEL TÉCNICO EN EL DOM (ESPAÑA)
 // =========================================================================
-const IBAN_ES_REGEX = /^ES\d{22}$/;
+const IBAN_REGEX = /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/;
 
 function extractProfileData() {
   const findValueByLabels = (labels) => {
@@ -194,26 +194,26 @@ function extractProfileData() {
   const registeredPhone = findValueByLabels(["Phone number:", "Phone:", "Teléfono:", "Móvil:", "Telefone:", "Mobile:"]) ||
     document.querySelector("input[type='tel']")?.value || "";
 
-  // Capturar IBAN español estrictamente validado + sessionStorage saneado
+  // Capturar IBAN válido (ES, PT, BE de Wise, etc.) + sessionStorage saneado
   let registeredIban = (sessionStorage.getItem(`oscar_es_iban_${workerId}`) || "").replace(/[\s-]/g, "").toUpperCase();
-  if (!IBAN_ES_REGEX.test(registeredIban)) {
+  if (!IBAN_REGEX.test(registeredIban)) {
     registeredIban = "";
     sessionStorage.removeItem(`oscar_es_iban_${workerId}`);
   }
 
   let domIban = getInputValueByLabel(["IBAN:", "IBAN"]).replace(/[\s-]/g, "").toUpperCase();
-  if (!IBAN_ES_REGEX.test(domIban)) {
+  if (!IBAN_REGEX.test(domIban)) {
     const allInputs = Array.from(document.querySelectorAll("input"));
     for (const inp of allInputs) {
       const compactVal = (inp.value || "").replace(/[\s-]/g, "").trim().toUpperCase();
-      if (IBAN_ES_REGEX.test(compactVal)) {
+      if (IBAN_REGEX.test(compactVal)) {
         domIban = compactVal;
         break;
       }
     }
   }
 
-  if (IBAN_ES_REGEX.test(domIban)) {
+  if (IBAN_REGEX.test(domIban)) {
     registeredIban = domIban;
     sessionStorage.setItem(`oscar_es_iban_${workerId}`, domIban);
   }
@@ -571,7 +571,7 @@ setInterval(() => {
   const inputs = Array.from(document.querySelectorAll("input"));
   for (const inp of inputs) {
     const val = (inp.value || "").replace(/[\s-]/g, "").trim().toUpperCase();
-    if (IBAN_ES_REGEX.test(val)) {
+    if (IBAN_REGEX.test(val)) {
       sessionStorage.setItem(`oscar_es_iban_${wId}`, val);
       break;
     }
